@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>食记 · Food Diary — Hangzhou</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="app-config.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f5f0;--surface:#ffffff;--card:#fdfcfa;
+  --ink:#1a1814;--muted:#8a8680;--border:#e8e4dc;
+  --green:#2d7a4f;--green-light:#e8f5ee;--green-mid:#a8d5b8;
+  --orange:#d4622a;--orange-light:#fdf0ea;
+  --blue:#2a5fa8;--blue-light:#eaf0fb;
+  --red:#c0392b;--red-light:#fdecea;
+  --yellow:#c8971a;--yellow-light:#fdf6e3;
+  --purple:#7b2d7a;
+  --radius:14px;--shadow:0 2px 16px rgba(0,0,0,0.07);
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:100px}
+.cn{font-family:'Noto Sans SC',sans-serif}
+header{background:var(--green);color:#fff;padding:20px 20px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(45,122,79,0.3)}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start}
+.app-name{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.app-sub{font-size:11px;opacity:0.75;margin-top:2px;font-family:'Noto Sans SC',sans-serif}
+.date-badge{background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;text-align:right;cursor:pointer;line-height:1.4}
+.date-badge:hover{background:rgba(255,255,255,0.3)}
+.date-hint{font-size:9px;opacity:.7;margin-top:1px}
+.summary-bar{background:#fff;border-bottom:1px solid var(--border);padding:14px 20px}
+.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.summary-cell{text-align:center}
+.summary-val{font-size:16px;font-weight:700}
+.summary-target{font-size:9px;color:var(--muted);margin-top:1px}
+.summary-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.bar-mini{height:3px;background:var(--border);border-radius:2px;margin-top:4px;overflow:hidden}
+.bar-mini-fill{height:100%;border-radius:2px;transition:width .5s ease}
+.over{color:var(--red)!important}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:88px;z-index:90}
+.tab{flex:1;min-width:70px;padding:12px 8px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;text-align:center;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:3px solid transparent;font-family:'Outfit',sans-serif;white-space:nowrap}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.panel{display:none;padding:16px}
+.panel.active{display:block}
+.sec-title{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.meal-block{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.meal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--card)}
+.meal-header-left{flex:1}
+.meal-name{font-weight:700;font-size:14px}
+.meal-time-wrap{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.meal-time{font-size:11px;color:var(--muted)}
+.edit-time-btn{font-size:9px;color:var(--green);cursor:pointer;padding:1px 6px;border-radius:4px;border:1px solid var(--green-mid);background:var(--green-light);font-family:'Outfit',sans-serif}
+.edit-time-btn:hover{background:var(--green);color:#fff}
+.meal-kcal{font-size:12px;font-weight:600;color:var(--green);white-space:nowrap;padding-left:8px}
+.meal-entries{padding:8px 0}
+.entry-row{display:flex;align-items:center;padding:8px 16px;gap:10px}
+.entry-row:hover{background:#f9f8f6}
+.entry-info{flex:1;min-width:0}
+.entry-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-cn{font-size:11px;color:var(--muted)}
+.entry-macros{font-size:10px;color:var(--muted);margin-top:2px}
+.entry-grams{font-size:12px;font-weight:600;color:var(--muted);min-width:40px;text-align:right}
+.entry-actions{display:flex;gap:4px;flex-shrink:0}
+.edit-btn{background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:11px;padding:3px 8px;border-radius:6px;font-family:'Outfit',sans-serif}
+.edit-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.del-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.del-btn:hover{color:var(--red);background:var(--red-light)}
+.add-to-meal-btn{display:flex;align-items:center;gap:6px;margin:8px 16px 12px;padding:8px 14px;background:var(--green-light);border:1.5px dashed var(--green-mid);border-radius:10px;color:var(--green);font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif}
+.add-to-meal-btn:hover{background:#d8eee2}
+.fab{position:fixed;bottom:24px;right:24px;width:58px;height:58px;background:var(--green);border-radius:50%;border:none;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 4px 20px rgba(45,122,79,0.4);z-index:200;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.fab:hover{transform:scale(1.08)}
+.fab:active{transform:scale(0.95)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:24px 20px 40px}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:'Outfit',sans-serif;background:#fff;color:var(--ink);outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--green)}
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{width:100%;padding:11px 14px 11px 40px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:'Outfit',sans-serif;outline:none}
+.search-wrap input:focus{border-color:var(--green)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px}
+.search-results{max-height:220px;overflow-y:auto;border:1.5px solid var(--border);border-radius:10px;margin-bottom:12px;display:none}
+.search-results.open{display:block}
+.search-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border)}
+.search-item:last-child{border-bottom:none}
+.search-item:hover{background:var(--green-light)}
+.search-item-name{font-size:13px;font-weight:600}
+.search-item-cn{font-size:11px;color:var(--muted)}
+.search-item-macros{font-size:10px;color:var(--muted);margin-top:2px}
+.photo-area{border:2px dashed var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:14px}
+.photo-area:hover{border-color:var(--green)}
+.photo-area input{display:none}
+.photo-preview{max-width:100%;border-radius:10px;margin-top:10px;display:none}
+.ai-result{background:var(--green-light);border:1px solid var(--green-mid);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:none}
+.ai-result-title{font-size:11px;font-weight:700;color:var(--green);margin-bottom:6px;letter-spacing:.8px;text-transform:uppercase}
+.ai-loading{text-align:center;padding:16px;color:var(--muted);font-size:13px;display:none}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn{padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all .15s}
+.btn-primary{background:var(--green);color:#fff;width:100%}
+.btn-primary:hover{background:#256640}
+.btn-secondary{background:var(--border);color:var(--ink)}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #f5b8b8;width:100%}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.btn-row .btn-secondary{flex:1}
+.btn-row .btn-primary{flex:2}
+.meal-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.meal-chip{padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;background:#fff}
+.meal-chip.selected{background:var(--green);color:#fff;border-color:var(--green)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.db-item{background:#fff;border-radius:12px;border:1px solid var(--border);padding:12px 14px;margin-bottom:8px}
+.db-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.db-item-name{font-size:13px;font-weight:700}
+.db-item-cn{font-size:11px;color:var(--muted);margin-top:1px}
+.db-item-macros{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.macro-pill{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.pill-p{background:#e8f5ee;color:var(--green)}
+.pill-c{background:#eaf0fb;color:var(--blue)}
+.pill-f{background:#fdf0ea;color:var(--orange)}
+.pill-kcal{background:#f9f8f6;color:var(--muted)}
+.db-btn-row{display:flex;gap:5px;flex-shrink:0}
+.db-edit-btn{font-size:11px;color:var(--blue);cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid #c5d8f5;background:var(--blue-light);font-family:'Outfit',sans-serif}
+.db-edit-btn:hover{background:var(--blue);color:#fff}
+.db-del-btn{font-size:11px;color:var(--red);cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid #f5b8b8;background:var(--red-light);font-family:'Outfit',sans-serif}
+.db-del-btn:hover{background:var(--red);color:#fff}
+.micro-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.micro-row:last-child{border-bottom:none}
+.micro-name{font-size:13px;font-weight:500}
+.micro-source{font-size:10px;color:var(--muted);margin-top:2px}
+.micro-val{font-size:13px;font-weight:700}
+.micro-target{font-size:10px;color:var(--muted)}
+.micro-status{font-size:11px;font-weight:600}
+.status-good{color:var(--green)}
+.status-warn{color:var(--yellow)}
+.status-low{color:var(--red)}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1814;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.info-box{background:var(--blue-light);border:1px solid #c5d8f5;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--blue)}
+.sync-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;font-size:11px;color:var(--muted)}
+.sync-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.sync-btn{border:1px solid var(--border);background:#fff;color:var(--green);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer}
+.sync-btn:hover{border-color:var(--green);background:var(--green-light)}
+
+/* ── PRINT ── */
+@media print{
+  header,.tabs,.fab,.overlay,.no-print,nav{display:none!important}
+  body{background:#fff;padding:0;font-size:12px}
+  .panel{display:block!important;padding:0}
+  .print-only{display:block!important}
+  .meal-block{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;margin-bottom:8px}
+  .entry-actions,.add-to-meal-btn,.edit-time-btn{display:none!important}
+  .meal-time-wrap{margin-top:1px}
+  .print-macro-table,.print-micro-table{display:table!important}
+  .print-footer{display:block!important}
+  .summary-bar{display:none}
+}
+.print-only{display:none}
+.print-macro-table,.print-micro-table{display:none;width:100%;border-collapse:collapse;margin:12px 0}
+.print-macro-table th,.print-macro-table td,
+.print-micro-table th,.print-micro-table td{border:1px solid #ccc;padding:5px 10px;font-size:11px;text-align:left}
+.print-macro-table th,.print-micro-table th{background:#f0f0f0;font-weight:700}
+.print-footer{display:none;margin-top:20px;padding-top:10px;border-top:1px solid #ccc;font-size:9px;color:#999;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- PRINT HEADER — shows only when printing/saving PDF -->
+<div class="print-only" style="padding:0 0 14px;border-bottom:2.5px solid #222;margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div style="font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1">食记 Daily Food Log</div>
+      <div style="font-size:14px;color:#444;margin-top:5px;font-weight:600" id="print-date-full"></div>
+      <div style="font-size:11px;color:#888;margin-top:2px" class="cn">杭州饮食追踪 · Hangzhou Diet Tracker</div>
+    </div>
+    <div style="text-align:right;border:1px solid #ccc;border-radius:8px;padding:8px 12px;background:#fafafa">
+      <div style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:1px">PDF generated</div>
+      <div style="font-size:13px;font-weight:700;margin-top:2px" id="print-time-generated"></div>
+      <div style="font-size:11px;color:#666;margin-top:1px" id="print-weekday"></div>
+    </div>
+  </div>
+</div>
+
+<header class="no-print">
+  <div class="header-top">
+    <div>
+      <div class="app-name">食记 Food Diary</div>
+      <div class="app-sub cn">杭州饮食追踪 · Hangzhou Diet Tracker</div>
+    </div>
+    <div class="date-badge" onclick="promptChangeDate()" title="Tap to change date">
+      <div id="header-date-line1"></div>
+      <div id="header-date-line2" style="font-size:10px;opacity:.8"></div>
+      <div class="date-hint">tap to change</div>
+    </div>
+  </div>
+</header>
+
+<!-- MACRO SUMMARY BAR -->
+<div class="summary-bar no-print">
+  <div class="summary-grid">
+    <div class="summary-cell">
+      <div class="summary-val" id="s-kcal" style="color:var(--ink)">0</div>
+      <div class="bar-mini"><div class="bar-mini-fill" id="b-kcal" style="background:#2d7a4f;width:0%"></div></div>
+      <div class="summary-label">kcal</div><div class="summary-target">/ 2500</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-val" id="s-prot" style="color:var(--green)">0g</div>
+      <div class="bar-mini"><div class="bar-mini-fill" id="b-prot" style="background:var(--green);width:0%"></div></div>
+      <div class="summary-label">Protein</div><div class="summary-target">/ 145g</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-val" id="s-carb" style="color:var(--blue)">0g</div>
+      <div class="bar-mini"><div class="bar-mini-fill" id="b-carb" style="background:var(--blue);width:0%"></div></div>
+      <div class="summary-label">Carbs</div><div class="summary-target">/ 275g</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-val" id="s-fat" style="color:var(--orange)">0g</div>
+      <div class="bar-mini"><div class="bar-mini-fill" id="b-fat" style="background:var(--orange);width:0%"></div></div>
+      <div class="summary-label">Fat</div><div class="summary-target">/ 62g</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-val" id="s-fiber" style="color:var(--purple)">0g</div>
+      <div class="bar-mini"><div class="bar-mini-fill" id="b-fiber" style="background:var(--purple);width:0%"></div></div>
+      <div class="summary-label">Fiber</div><div class="summary-target">/ 34g</div>
+    </div>
+  </div>
+</div>
+
+<div class="sync-strip no-print">
+  <div id="sync-status">Local only. Add your Apps Script URL in app-config.js to sync with Google Sheets.</div>
+  <div class="sync-actions">
+    <button class="sync-btn" onclick="loadCloudState()">Pull</button>
+    <button class="sync-btn" onclick="saveCloudState()">Push</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs no-print">
+  <button class="tab active" onclick="showTab('log')">📋 Log</button>
+  <button class="tab" onclick="showTab('micros')">🔬 Micros</button>
+  <button class="tab" onclick="showTab('database')">🗄️ Database</button>
+  <button class="tab" onclick="showTab('adddb')">➕ Add Food</button>
+</div>
+
+<!-- LOG TAB -->
+<div id="tab-log" class="panel active">
+  <!-- Print: macro summary table -->
+  <table class="print-macro-table">
+    <thead><tr><th>Nutrient</th><th>Consumed</th><th>Target</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Calories</td><td id="pm-kcal">—</td><td>2400–2600 kcal</td><td id="ps-kcal"></td></tr>
+      <tr><td>Protein</td><td id="pm-prot">—</td><td>130–150 g</td><td id="ps-prot"></td></tr>
+      <tr><td>Carbohydrates</td><td id="pm-carb">—</td><td>250–300 g</td><td id="ps-carb"></td></tr>
+      <tr><td>Fat</td><td id="pm-fat">—</td><td>60 g</td><td id="ps-fat"></td></tr>
+      <tr><td>Fiber</td><td id="pm-fiber">—</td><td>30–35 g</td><td id="ps-fiber"></td></tr>
+      <tr><td>Sodium</td><td id="pm-sodium">—</td><td>&lt; 2300 mg</td><td id="ps-sodium"></td></tr>
+    </tbody>
+  </table>
+  <!-- Print: micronutrient table -->
+  <table class="print-micro-table">
+    <thead><tr><th>Micronutrient</th><th>Estimated</th><th>Target</th><th>Status</th></tr></thead>
+    <tbody id="print-micro-body"></tbody>
+  </table>
+
+  <div id="meals-container"></div>
+
+  <div style="margin-top:16px" class="no-print">
+    <button class="btn btn-primary" onclick="exportPDF()" style="background:var(--blue)">🖨️ Save as PDF / Print Daily Summary</button>
+    <button class="btn btn-danger" style="margin-top:8px" onclick="confirmClearLog()">🗑 Clear Today's Log (start fresh)</button>
+  </div>
+  <div class="print-footer">
+    食记 Food Diary · Hangzhou · Values are estimates from food database averages · Supplements (Centrum Men, D3+K2, Omega-3) included in micronutrient estimates
+  </div>
+</div>
+
+<!-- MICROS TAB -->
+<div id="tab-micros" class="panel">
+  <div style="background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:16px">
+    <div class="sec-title" style="margin-bottom:16px">Micronutrient Tracker</div>
+    <div id="micros-list"></div>
+  </div>
+  <div style="margin-top:12px;background:var(--yellow-light);border:1px solid #f0d98a;border-radius:12px;padding:12px 14px;font-size:11px;color:#7a6010">
+    ⚠️ Values are estimates based on database averages. Your supplements (Centrum Men, D3+K2, Omega-3) are added automatically to the totals.
+  </div>
+</div>
+
+<!-- DATABASE TAB -->
+<div id="tab-database" class="panel">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="db-search" placeholder="Search foods / 搜索食物..." oninput="renderDatabase()">
+  </div>
+  <div id="db-list"></div>
+</div>
+
+<!-- ADD FOOD TAB -->
+<div id="tab-adddb" class="panel">
+  <div style="background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:20px">
+    <div class="modal-title" style="font-size:16px" id="adddb-title">Add Custom Food</div>
+    <div class="modal-sub" id="adddb-sub">Add a new food to your personal database</div>
+    <input type="hidden" id="edit-food-id">
+    <div class="field"><label>Food Name (English)</label><input type="text" id="new-name" placeholder="e.g. Instant Brown Rice"></div>
+    <div class="field"><label>Chinese Name <span class="cn">中文名称</span> (optional)</label><input type="text" id="new-cn" placeholder="e.g. 即食糙米"></div>
+    <div class="two-col">
+      <div class="field"><label>Calories (per 100g)</label><input type="number" id="new-kcal" placeholder="kcal"></div>
+      <div class="field"><label>Protein (g)</label><input type="number" id="new-prot" placeholder="g"></div>
+      <div class="field"><label>Carbs (g)</label><input type="number" id="new-carb" placeholder="g"></div>
+      <div class="field"><label>Fat (g)</label><input type="number" id="new-fat" placeholder="g"></div>
+      <div class="field"><label>Fiber (g)</label><input type="number" id="new-fiber" placeholder="g"></div>
+      <div class="field"><label>Sodium (mg)</label><input type="number" id="new-sodium" placeholder="mg"></div>
+    </div>
+    <div class="field"><label>Category</label>
+      <select id="new-cat">
+        <option>Protein</option><option>Carbs</option><option>Vegetables</option>
+        <option>Dairy & Eggs</option><option>Nuts & Seeds</option><option>Fats & Oils</option>
+        <option>Supplements</option><option>Snacks</option><option>Other</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="adddb-cancel-btn" onclick="cancelEditFood()" style="display:none">Cancel</button>
+      <button class="btn btn-primary" id="adddb-save-btn" onclick="saveFood()">Add to My Database</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab no-print" onclick="openAddModal()">+</button>
+
+<!-- ADD FOOD MODAL -->
+<div class="overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Food</div>
+    <div class="modal-sub">Search database, or take a photo to identify</div>
+    <div class="photo-area" onclick="document.getElementById('photo-input').click()">
+      <div style="font-size:32px">📷</div>
+      <div style="font-size:13px;font-weight:600;margin-top:6px">Take / Upload Photo</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">AI will suggest the food name for you to confirm</div>
+      <input type="file" id="photo-input" accept="image/*" capture="environment" onchange="handlePhoto(event)">
+      <img id="photo-preview" class="photo-preview">
+    </div>
+    <div class="ai-loading" id="ai-loading"><span class="spinner"></span> Identifying food with AI...</div>
+    <div class="ai-result" id="ai-result">
+      <div class="ai-result-title">🤖 AI Suggestion — confirm/edit below</div>
+      <div id="ai-suggestion-text" style="font-size:12px;color:var(--green)"></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="food-search" placeholder="Search food / 搜索..." oninput="searchFoods(this.value)">
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div id="selected-food-form" style="display:none">
+      <div style="background:var(--green-light);border-radius:10px;padding:10px 14px;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:700" id="sel-food-name"></div>
+        <div style="font-size:11px;color:var(--muted)" id="sel-food-cn"></div>
+        <div style="font-size:11px;margin-top:4px" id="sel-food-per100"></div>
+      </div>
+      <div class="field"><label>Meal / 餐次</label><div class="meal-chips" id="meal-chips"></div></div>
+      <div class="field"><label>Amount (grams)</label><input type="number" id="food-grams" placeholder="e.g. 200" oninput="updateCalcPreview()"></div>
+      <div id="calc-preview" style="font-size:12px;color:var(--muted);margin-bottom:14px;background:#f9f8f6;padding:8px 12px;border-radius:8px;display:none"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="closeModal('add-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="logEntry()">Add to Log ✓</button>
+      </div>
+    </div>
+    <div style="margin-top:12px;text-align:center;font-size:11px;color:var(--muted)">
+      Or <span style="color:var(--green);font-weight:600;cursor:pointer" onclick="showTab('adddb');closeModal('add-modal')">add a new food to database →</span>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ENTRY MODAL -->
+<div class="overlay" id="edit-entry-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Entry ✏️</div>
+    <div class="modal-sub" id="edit-entry-label" style="font-weight:600;color:var(--ink)"></div>
+    <div class="info-box">💡 Change grams or move this entry to a different meal. Macros recalculate automatically.</div>
+    <div class="field"><label>Meal / 餐次</label><div class="meal-chips" id="edit-meal-chips"></div></div>
+    <div class="field"><label>Amount (grams)</label><input type="number" id="edit-grams" oninput="updateEditPreview()"></div>
+    <div id="edit-preview" style="font-size:12px;color:var(--muted);margin-bottom:14px;background:#f9f8f6;padding:8px 12px;border-radius:8px;display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('edit-entry-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntryEdit()">Save ✓</button>
+    </div>
+    <button class="btn btn-danger" style="margin-top:10px" onclick="deleteEntryFromModal()">🗑 Remove this entry</button>
+  </div>
+</div>
+
+<!-- EDIT DATABASE FOOD MODAL -->
+<div class="overlay" id="edit-db-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Food 📝</div>
+    <div class="modal-sub">Edit the nutritional values for this food (per 100g). Applies to all future calculations.</div>
+    <input type="hidden" id="edb-id">
+    <div class="field"><label>Food Name (English)</label><input type="text" id="edb-name"></div>
+    <div class="field"><label>Chinese Name <span class="cn">中文名称</span></label><input type="text" id="edb-cn"></div>
+    <div class="two-col">
+      <div class="field"><label>Calories (kcal)</label><input type="number" id="edb-kcal"></div>
+      <div class="field"><label>Protein (g)</label><input type="number" id="edb-prot"></div>
+      <div class="field"><label>Carbs (g)</label><input type="number" id="edb-carb"></div>
+      <div class="field"><label>Fat (g)</label><input type="number" id="edb-fat"></div>
+      <div class="field"><label>Fiber (g)</label><input type="number" id="edb-fiber"></div>
+      <div class="field"><label>Sodium (mg)</label><input type="number" id="edb-sodium"></div>
+    </div>
+    <div class="field"><label>Category</label>
+      <select id="edb-cat">
+        <option>Protein</option><option>Carbs</option><option>Vegetables</option>
+        <option>Dairy & Eggs</option><option>Nuts & Seeds</option><option>Fats & Oils</option>
+        <option>Supplements</option><option>Snacks</option><option>Other</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('edit-db-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDbEdit()">Save Food ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════
+// FOOD DATABASE (per 100g)
+// ════════════════════════════════
+const BASE_FOODS=[
+{id:'f1',name:'Chicken Breast (cooked)',cn:'鸡胸肉（熟）',kcal:165,prot:31,carb:0,fat:3.6,fiber:0,sodium:74,cat:'Protein'},
+{id:'f2',name:'Chicken Breast (raw)',cn:'鸡胸肉（生）',kcal:120,prot:23,carb:0,fat:2.6,fiber:0,sodium:60,cat:'Protein'},
+{id:'f3',name:'Salmon Fillet',cn:'三文鱼',kcal:208,prot:20,carb:0,fat:13,fiber:0,sodium:59,cat:'Protein'},
+{id:'f4',name:'Whole Egg (boiled)',cn:'鸡蛋（煮）',kcal:155,prot:13,carb:1.1,fat:11,fiber:0,sodium:124,cat:'Dairy & Eggs'},
+{id:'f5',name:'Egg White',cn:'蛋清',kcal:52,prot:11,carb:0.7,fat:0.2,fiber:0,sodium:166,cat:'Dairy & Eggs'},
+{id:'f6',name:'Silken Tofu',cn:'嫩豆腐',kcal:55,prot:5,carb:2,fat:2.7,fiber:0.3,sodium:14,cat:'Protein'},
+{id:'f7',name:'Firm Tofu',cn:'北豆腐',kcal:76,prot:8,carb:1.9,fat:4.1,fiber:0.4,sodium:7,cat:'Protein'},
+{id:'f8',name:'Edamame (shelled)',cn:'毛豆',kcal:121,prot:11,carb:8.9,fat:5,fiber:5,sodium:9,cat:'Protein'},
+{id:'f9',name:'Whey Protein Powder',cn:'乳清蛋白粉',kcal:380,prot:80,carb:8,fat:3,fiber:0,sodium:160,cat:'Supplements'},
+{id:'f10',name:'Pork Tenderloin',cn:'猪里脊',kcal:143,prot:22,carb:0,fat:5.9,fiber:0,sodium:64,cat:'Protein'},
+{id:'c1',name:'Rolled Oats',cn:'燕麦片',kcal:389,prot:17,carb:66,fat:7,fiber:10,sodium:2,cat:'Carbs'},
+{id:'c2',name:'Muesli (plain)',cn:'什锦谷物麦片',kcal:350,prot:10,carb:65,fat:6,fiber:7,sodium:30,cat:'Carbs'},
+{id:'c3',name:'White Rice (cooked)',cn:'白米饭（熟）',kcal:130,prot:2.7,carb:28,fat:0.3,fiber:0.4,sodium:1,cat:'Carbs'},
+{id:'c4',name:'Brown Rice (cooked)',cn:'糙米饭（熟）',kcal:122,prot:2.6,carb:25.6,fat:1,fiber:1.8,sodium:1,cat:'Carbs'},
+{id:'c5',name:'Potato (boiled)',cn:'土豆（煮）',kcal:87,prot:1.9,carb:20,fat:0.1,fiber:1.8,sodium:5,cat:'Carbs'},
+{id:'c6',name:'Sweet Potato',cn:'红薯',kcal:86,prot:1.6,carb:20,fat:0.1,fiber:3,sodium:55,cat:'Carbs'},
+{id:'c7',name:'Instant Noodles (dry)',cn:'方便面（干）',kcal:440,prot:9,carb:63,fat:17,fiber:2,sodium:1800,cat:'Carbs'},
+{id:'c8',name:'Mantou (steamed bun)',cn:'馒头',kcal:223,prot:7,carb:47,fat:1,fiber:1.5,sodium:200,cat:'Carbs'},
+{id:'c9',name:'Whole Wheat Bread',cn:'全麦面包',kcal:247,prot:13,carb:41,fat:3.4,fiber:6,sodium:400,cat:'Carbs'},
+{id:'c10',name:'Quinoa (cooked)',cn:'藜麦（熟）',kcal:120,prot:4.4,carb:21.3,fat:1.9,fiber:2.8,sodium:7,cat:'Carbs'},
+{id:'c11',name:'Chia Seeds',cn:'奇亚籽',kcal:486,prot:17,carb:42,fat:31,fiber:34,sodium:16,cat:'Carbs'},
+{id:'c12',name:'Psyllium Husk Powder',cn:'车前草壳粉',kcal:200,prot:2,carb:85,fat:1,fiber:78,sodium:20,cat:'Supplements'},
+{id:'v1',name:'Baby Spinach',cn:'菠菜',kcal:23,prot:2.9,carb:3.6,fat:0.4,fiber:2.2,sodium:79,cat:'Vegetables'},
+{id:'v2',name:'Broccoli',cn:'西兰花',kcal:34,prot:2.8,carb:6.6,fat:0.4,fiber:2.6,sodium:33,cat:'Vegetables'},
+{id:'v3',name:'Cucumber',cn:'黄瓜',kcal:15,prot:0.7,carb:3.6,fat:0.1,fiber:0.5,sodium:2,cat:'Vegetables'},
+{id:'v4',name:'Cherry Tomatoes',cn:'圣女果',kcal:18,prot:0.9,carb:3.9,fat:0.2,fiber:1.2,sodium:5,cat:'Vegetables'},
+{id:'v5',name:'Lettuce (romaine)',cn:'生菜',kcal:17,prot:1.2,carb:3.3,fat:0.3,fiber:2.1,sodium:8,cat:'Vegetables'},
+{id:'v6',name:'Wakame Seaweed (dry)',cn:'裙带菜（干）',kcal:45,prot:3,carb:9,fat:0.6,fiber:0.5,sodium:872,cat:'Vegetables'},
+{id:'v7',name:'Nori Sheets',cn:'海苔',kcal:35,prot:5.8,carb:5,fat:0.3,fiber:0.3,sodium:100,cat:'Vegetables'},
+{id:'v8',name:'Dried Shiitake Mushroom',cn:'干香菇',kcal:296,prot:9.7,carb:75,fat:1,fiber:11,sodium:9,cat:'Vegetables'},
+{id:'v9',name:'Garlic',cn:'大蒜',kcal:149,prot:6.4,carb:33,fat:0.5,fiber:2.1,sodium:17,cat:'Vegetables'},
+{id:'v10',name:'Ginger',cn:'生姜',kcal:80,prot:1.8,carb:18,fat:0.8,fiber:2,sodium:13,cat:'Vegetables'},
+{id:'v11',name:'Onion',cn:'洋葱',kcal:40,prot:1.1,carb:9.3,fat:0.1,fiber:1.7,sodium:4,cat:'Vegetables'},
+{id:'d1',name:'Whole Milk',cn:'全脂牛奶',kcal:61,prot:3.2,carb:4.8,fat:3.3,fiber:0,sodium:43,cat:'Dairy & Eggs'},
+{id:'d2',name:'Plain Yogurt (unsweetened)',cn:'原味酸奶',kcal:61,prot:3.5,carb:4.7,fat:3.3,fiber:0,sodium:46,cat:'Dairy & Eggs'},
+{id:'d3',name:'Soy Milk (unsweetened)',cn:'豆浆（无糖）',kcal:33,prot:2.9,carb:1.8,fat:1.5,fiber:0.2,sodium:5,cat:'Dairy & Eggs'},
+{id:'n1',name:'Almonds',cn:'杏仁',kcal:579,prot:21,carb:22,fat:50,fiber:12.5,sodium:1,cat:'Nuts & Seeds'},
+{id:'n2',name:'Walnuts',cn:'核桃',kcal:654,prot:15,carb:14,fat:65,fiber:6.7,sodium:2,cat:'Nuts & Seeds'},
+{id:'n3',name:'Pumpkin Seeds',cn:'南瓜籽',kcal:559,prot:30,carb:11,fat:49,fiber:6,sodium:7,cat:'Nuts & Seeds'},
+{id:'n4',name:'Mixed Nuts',cn:'什锦坚果',kcal:600,prot:18,carb:22,fat:52,fiber:7,sodium:50,cat:'Nuts & Seeds'},
+{id:'o1',name:'Olive Oil',cn:'橄榄油',kcal:884,prot:0,carb:0,fat:100,fiber:0,sodium:2,cat:'Fats & Oils'},
+{id:'o2',name:'Sesame Oil',cn:'芝麻油',kcal:884,prot:0,carb:0,fat:100,fiber:0,sodium:0,cat:'Fats & Oils'},
+{id:'x1',name:'Baozi (pork bun)',cn:'猪肉包子',kcal:223,prot:8,carb:35,fat:6,fiber:1.5,sodium:380,cat:'Other'},
+{id:'x2',name:'Congee (plain)',cn:'白粥',kcal:25,prot:0.8,carb:5,fat:0.1,fiber:0.1,sodium:2,cat:'Carbs'},
+{id:'x3',name:'Doubanjiang paste',cn:'豆瓣酱',kcal:100,prot:4,carb:12,fat:3,fiber:2,sodium:4200,cat:'Other'},
+{id:'x4',name:'Hema Salad Bag',cn:'盒马沙拉袋',kcal:20,prot:1.5,carb:3.5,fat:0.3,fiber:2,sodium:12,cat:'Vegetables'},
+{id:'x5',name:'Pre-cooked Chicken (即食)',cn:'即食鸡胸肉',kcal:155,prot:28,carb:2,fat:4,fiber:0,sodium:350,cat:'Protein'},
+{id:'x6',name:'Creatine Monohydrate',cn:'肌酸',kcal:0,prot:0,carb:0,fat:0,fiber:0,sodium:0,cat:'Supplements'},
+];
+
+const TARGETS={kcal:2500,prot:145,carb:275,fat:62,fiber:34,sodium:2300};
+const MICRO_TARGETS={
+  vitC:{name:'Vitamin C',unit:'mg',target:90},
+  vitD:{name:'Vitamin D',unit:'IU',target:600},
+  calcium:{name:'Calcium',unit:'mg',target:1000},
+  iron:{name:'Iron',unit:'mg',target:8},
+  potassium:{name:'Potassium',unit:'mg',target:3500},
+  magnesium:{name:'Magnesium',unit:'mg',target:420},
+  zinc:{name:'Zinc',unit:'mg',target:11},
+  omega3:{name:'Omega-3',unit:'mg',target:1000},
+  sodium:{name:'Sodium',unit:'mg',target:2300},
+};
+
+// Meal definitions — stored so time edits persist
+let MEAL_DEFS=JSON.parse(localStorage.getItem('mealDefs')||'null')||[
+  {id:'breakfast',name:'Breakfast',cn:'早餐',time:'6:45–7:30 AM'},
+  {id:'snack1',name:'Mid-Morning Snack',cn:'上午加餐',time:'10:30 AM'},
+  {id:'lunch',name:'Lunch',cn:'午餐',time:'12:30 PM'},
+  {id:'preworkout',name:'Pre-Workout',cn:'锻炼前',time:'3:30 PM'},
+  {id:'dinner',name:'Dinner',cn:'晚餐',time:'7:00 PM'},
+  {id:'other',name:'Other',cn:'其他',time:'Any time'},
+];
+
+let customFoods=JSON.parse(localStorage.getItem('customFoods')||'[]');
+let foodOverrides=JSON.parse(localStorage.getItem('foodOverrides')||'{}');
+let logEntries=JSON.parse(localStorage.getItem('logEntries')||'[]');
+let selectedFood=null;
+let selectedMeal='breakfast';
+let editingEntryId=null;
+let editingMealChip='breakfast';
+let cloudSyncReady=false;
+let cloudSaveTimer=null;
+const CLOUD_CONFIG=window.FOOD_DIARY_CONFIG||{};
+
+function allFoods(){
+  const base=BASE_FOODS.map(f=>foodOverrides[f.id]?{...f,...foodOverrides[f.id],id:f.id}:f);
+  return [...base,...customFoods];
+}
+function saveState(){
+  localStorage.setItem('customFoods',JSON.stringify(customFoods));
+  localStorage.setItem('foodOverrides',JSON.stringify(foodOverrides));
+  localStorage.setItem('logEntries',JSON.stringify(logEntries));
+  localStorage.setItem('mealDefs',JSON.stringify(MEAL_DEFS));
+  scheduleCloudSave();
+}
+
+function getStateSnapshot(){
+  return {logEntries,customFoods,foodOverrides,mealDefs:MEAL_DEFS};
+}
+function applyStateSnapshot(state){
+  if(!state||typeof state!=='object')return;
+  if(Array.isArray(state.customFoods))customFoods=state.customFoods;
+  if(state.foodOverrides&&typeof state.foodOverrides==='object')foodOverrides=state.foodOverrides;
+  if(Array.isArray(state.logEntries))logEntries=state.logEntries;
+  if(Array.isArray(state.mealDefs)&&state.mealDefs.length)MEAL_DEFS=state.mealDefs;
+  localStorage.setItem('customFoods',JSON.stringify(customFoods));
+  localStorage.setItem('foodOverrides',JSON.stringify(foodOverrides));
+  localStorage.setItem('logEntries',JSON.stringify(logEntries));
+  localStorage.setItem('mealDefs',JSON.stringify(MEAL_DEFS));
+}
+function cloudUrl(params){
+  const base=(CLOUD_CONFIG.GOOGLE_APPS_SCRIPT_URL||'').trim();
+  if(!base)return '';
+  const url=new URL(base);
+  Object.entries(params||{}).forEach(([k,v])=>url.searchParams.set(k,v));
+  if(CLOUD_CONFIG.APP_TOKEN)url.searchParams.set('token',CLOUD_CONFIG.APP_TOKEN);
+  return url.toString();
+}
+function setSyncStatus(msg){
+  const el=document.getElementById('sync-status');
+  if(el)el.textContent=msg;
+}
+async function initCloudSync(){
+  if(!(CLOUD_CONFIG.GOOGLE_APPS_SCRIPT_URL||'').trim()){
+    setSyncStatus('Local only. Add your Apps Script URL in app-config.js to sync with Google Sheets.');
+    return;
+  }
+  cloudSyncReady=true;
+  await loadCloudState({silent:true});
+}
+async function loadCloudState(opts={}){
+  if(!(CLOUD_CONFIG.GOOGLE_APPS_SCRIPT_URL||'').trim()){
+    setSyncStatus('No Apps Script URL configured in app-config.js.');
+    return;
+  }
+  try{
+    setSyncStatus('Pulling from Google Sheets...');
+    const resp=await fetch(cloudUrl({action:'getState'}));
+    const data=await resp.json();
+    if(!data.ok)throw new Error(data.error||'Pull failed');
+    applyStateSnapshot(data.state||{});
+    renderLog();renderDatabase();renderMicros();
+    setSyncStatus('Synced from Google Sheets.');
+    if(!opts.silent)showToast('Pulled from Google Sheets ✓');
+  }catch(err){
+    setSyncStatus('Google Sheets sync failed: '+err.message);
+    if(!opts.silent)showToast('Pull failed');
+  }
+}
+async function saveCloudState(){
+  if(!cloudSyncReady&&!(CLOUD_CONFIG.GOOGLE_APPS_SCRIPT_URL||'').trim())return;
+  try{
+    setSyncStatus('Saving to Google Sheets...');
+    const resp=await fetch((CLOUD_CONFIG.GOOGLE_APPS_SCRIPT_URL||'').trim(),{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'saveState',token:CLOUD_CONFIG.APP_TOKEN||'',state:getStateSnapshot()})
+    });
+    const data=await resp.json();
+    if(!data.ok)throw new Error(data.error||'Save failed');
+    setSyncStatus('Saved to Google Sheets.');
+  }catch(err){
+    setSyncStatus('Google Sheets save failed: '+err.message);
+  }
+}
+function scheduleCloudSave(){
+  if(!(CLOUD_CONFIG.GOOGLE_APPS_SCRIPT_URL||'').trim())return;
+  cloudSyncReady=true;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(saveCloudState,700);
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ── DATE / TIME ──
+let currentDate=new Date();
+function pad2(n){return String(n).padStart(2,'0');}
+function formatDateFull(d){return d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+function formatTimeStr(d){
+  let h=d.getHours(),m=d.getMinutes(),ampm=h>=12?'PM':'AM';
+  h=h%12||12;
+  return `${h}:${pad2(m)} ${ampm}`;
+}
+function updateDateDisplay(){
+  const d=currentDate;
+  document.getElementById('header-date-line1').textContent=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('header-date-line2').textContent=d.toLocaleDateString('en-US',{weekday:'long'});
+  document.getElementById('print-date-full').textContent=formatDateFull(d);
+  document.getElementById('print-weekday').textContent=d.toLocaleDateString('en-US',{weekday:'long'});
+  const now=new Date();
+  document.getElementById('print-time-generated').textContent=formatTimeStr(now)+' · '+now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function promptChangeDate(){
+  const input=prompt('Enter a date (YYYY-MM-DD) or leave blank for today:','');
+  if(input===null)return;
+  const d=input.trim()?new Date(input.trim()+' '):new Date();
+  if(isNaN(d)){showToast('Invalid date format');return;}
+  currentDate=d;
+  updateDateDisplay();
+  showToast('Date updated ✓');
+}
+updateDateDisplay();
+setInterval(updateDateDisplay,60000);
+
+// ── TABS ──
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{
+    const oc=t.getAttribute('onclick')||'';
+    if(oc.includes("'"+id+"'"))t.classList.add('active');
+  });
+  if(id==='database')renderDatabase();
+  if(id==='micros')renderMicros();
+}
+
+// ── MODAL ──
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── TOTALS ──
+function calcTotals(){
+  let t={kcal:0,prot:0,carb:0,fat:0,fiber:0,sodium:0};
+  logEntries.forEach(e=>{
+    const f=allFoods().find(x=>x.id===e.foodId);if(!f)return;
+    const m=e.grams/100;
+    t.kcal+=f.kcal*m;t.prot+=f.prot*m;t.carb+=f.carb*m;t.fat+=f.fat*m;t.fiber+=f.fiber*m;t.sodium+=f.sodium*m;
+  });
+  return t;
+}
+
+function updateSummary(){
+  const t=calcTotals();
+  const set=(id,val,target,unit)=>{
+    const el=document.getElementById('s-'+id);
+    const bar=document.getElementById('b-'+id);
+    if(!el)return;
+    el.textContent=Math.round(val)+(unit||'');
+    el.className='summary-val'+(val>target*1.1?' over':'');
+    if(bar)bar.style.width=Math.min(100,(val/target)*100)+'%';
+  };
+  set('kcal',t.kcal,TARGETS.kcal,'');set('prot',t.prot,TARGETS.prot,'g');
+  set('carb',t.carb,TARGETS.carb,'g');set('fat',t.fat,TARGETS.fat,'g');set('fiber',t.fiber,TARGETS.fiber,'g');
+  const pRows={
+    kcal:[t.kcal,2400,2600,false],prot:[t.prot,130,150,false],
+    carb:[t.carb,250,300,false],fat:[t.fat,55,70,false],
+    fiber:[t.fiber,30,35,false],sodium:[t.sodium,0,2300,true]
+  };
+  Object.entries(pRows).forEach(([k,[v,lo,hi,inv]])=>{
+    const ve=document.getElementById('pm-'+k);
+    const se=document.getElementById('ps-'+k);
+    if(ve)ve.textContent=Math.round(v)+(k==='kcal'?' kcal':k==='sodium'?' mg':' g');
+    if(se){
+      if(inv)se.textContent=v>hi?'⚠ Over limit':'✓ OK';
+      else se.textContent=v>=lo&&v<=hi?'✓ On target':v<lo?'↑ Below target':'↓ Over target';
+    }
+  });
+}
+
+// ── MEAL TIME INLINE EDIT ──
+function editMealTime(mealId,btn){
+  const meal=MEAL_DEFS.find(m=>m.id===mealId);
+  if(!meal)return;
+  const timeSpan=btn.previousElementSibling;
+  btn.style.display='none';
+  timeSpan.style.display='none';
+  const inp=document.createElement('input');
+  inp.type='text';inp.value=meal.time;
+  inp.style.cssText='font-size:12px;border:1.5px solid var(--green);border-radius:6px;padding:3px 8px;font-family:Outfit,sans-serif;outline:none;max-width:140px';
+  timeSpan.parentNode.insertBefore(inp,btn);
+  inp.focus();inp.select();
+  const save=()=>{
+    if(inp.value.trim())meal.time=inp.value.trim();
+    saveState();inp.remove();
+    renderLog();showToast('Meal time saved ✓');
+  };
+  inp.onblur=save;
+  inp.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();inp.blur();}
+    if(e.key==='Escape'){inp.remove();timeSpan.style.display='';btn.style.display='';}
+  };
+}
+
+// ── LOG RENDER ──
+function renderLog(){
+  const container=document.getElementById('meals-container');
+  container.innerHTML='';
+  MEAL_DEFS.forEach(meal=>{
+    const entries=logEntries.filter(e=>e.mealId===meal.id);
+    let mk=0,mp=0,mc=0,mf=0;
+    entries.forEach(e=>{
+      const f=allFoods().find(x=>x.id===e.foodId);if(!f)return;
+      const m=e.grams/100;mk+=f.kcal*m;mp+=f.prot*m;mc+=f.carb*m;mf+=f.fat*m;
+    });
+    const block=document.createElement('div');
+    block.className='meal-block';
+    block.innerHTML=`
+      <div class="meal-header">
+        <div class="meal-header-left">
+          <div class="meal-name">${meal.name} <span class="cn" style="font-size:11px;color:var(--muted)">${meal.cn}</span></div>
+          <div class="meal-time-wrap">
+            <span class="meal-time">${meal.time}</span>
+            <button class="edit-time-btn no-print" onclick="editMealTime('${meal.id}',this)">✏ time</button>
+          </div>
+        </div>
+        <div class="meal-kcal">${entries.length?Math.round(mk)+' kcal':''}</div>
+      </div>
+      <div class="meal-entries">
+        ${entries.length===0?'<div style="padding:12px 16px;font-size:12px;color:var(--muted)">Nothing logged yet</div>':''}
+        ${entries.map(e=>renderEntry(e)).join('')}
+      </div>
+      <button class="add-to-meal-btn no-print" onclick="openAddModal('${meal.id}')">+ Add food to ${meal.name}</button>
+      ${entries.length?`<div style="padding:4px 16px 12px;font-size:10px;color:var(--muted)" class="no-print">P: ${Math.round(mp)}g · C: ${Math.round(mc)}g · F: ${Math.round(mf)}g</div>`:''}
+    `;
+    container.appendChild(block);
+  });
+  updateSummary();
+  renderMicros();
+}
+
+function renderEntry(e){
+  const f=allFoods().find(x=>x.id===e.foodId);
+  if(!f)return '';
+  const m=e.grams/100;
+  const t=e.time?new Date(e.time).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}):'';
+  return `<div class="entry-row">
+    <div class="entry-info">
+      <div class="entry-name">${f.name}</div>
+      ${f.cn?`<div class="entry-cn cn">${f.cn}</div>`:''}
+      <div class="entry-macros">${Math.round(f.kcal*m)} kcal · P ${Math.round(f.prot*m)}g · C ${Math.round(f.carb*m)}g · F ${Math.round(f.fat*m)}g${t?` · <span style="opacity:.55">${t}</span>`:''}</div>
+    </div>
+    <div class="entry-grams">${e.grams}g</div>
+    <div class="entry-actions no-print">
+      <button class="edit-btn" onclick="openEditEntry('${e.id}')">✏</button>
+      <button class="del-btn" onclick="quickDelete('${e.id}')">×</button>
+    </div>
+  </div>`;
+}
+
+function quickDelete(id){
+  logEntries=logEntries.filter(e=>e.id!==id);
+  saveState();renderLog();showToast('Removed');
+}
+
+// ── EDIT ENTRY ──
+function openEditEntry(id){
+  const entry=logEntries.find(e=>e.id===id);
+  if(!entry)return;
+  const food=allFoods().find(f=>f.id===entry.foodId);
+  editingEntryId=id;
+  editingMealChip=entry.mealId;
+  document.getElementById('edit-entry-label').textContent=food?food.name:'Unknown food';
+  document.getElementById('edit-grams').value=entry.grams;
+  const chips=document.getElementById('edit-meal-chips');
+  chips.innerHTML=MEAL_DEFS.map(m=>`<div class="meal-chip ${m.id===entry.mealId?'selected':''}" onclick="selEditMeal(this,'${m.id}')">${m.name}</div>`).join('');
+  updateEditPreview();
+  document.getElementById('edit-entry-modal').classList.add('open');
+}
+function selEditMeal(el,id){
+  editingMealChip=id;
+  document.querySelectorAll('#edit-meal-chips .meal-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function updateEditPreview(){
+  const g=parseFloat(document.getElementById('edit-grams').value);
+  const prev=document.getElementById('edit-preview');
+  if(!editingEntryId||!g){prev.style.display='none';return;}
+  const entry=logEntries.find(e=>e.id===editingEntryId);
+  const food=entry?allFoods().find(f=>f.id===entry.foodId):null;
+  if(!food||!g){prev.style.display='none';return;}
+  const m=g/100;
+  prev.style.display='block';
+  prev.textContent=`→ ${Math.round(food.kcal*m)} kcal · P ${Math.round(food.prot*m)}g · C ${Math.round(food.carb*m)}g · F ${Math.round(food.fat*m)}g`;
+}
+function saveEntryEdit(){
+  const g=parseFloat(document.getElementById('edit-grams').value);
+  if(!g||g<=0){showToast('Enter a valid gram amount');return;}
+  const idx=logEntries.findIndex(e=>e.id===editingEntryId);
+  if(idx===-1)return;
+  logEntries[idx].grams=g;
+  logEntries[idx].mealId=editingMealChip;
+  saveState();renderLog();closeModal('edit-entry-modal');showToast('Entry updated ✓');
+}
+function deleteEntryFromModal(){
+  logEntries=logEntries.filter(e=>e.id!==editingEntryId);
+  saveState();renderLog();closeModal('edit-entry-modal');showToast('Entry removed');
+}
+
+// ── MICROS ──
+const microMap={
+  'f2':{vitC:0,calcium:11,iron:0.4,potassium:256,magnesium:29,zinc:0.9},
+  'f1':{vitC:0,calcium:11,iron:0.7,potassium:220,magnesium:25,zinc:1},
+  'f3':{vitC:0,calcium:9,iron:0.3,potassium:363,magnesium:27,zinc:0.4},
+  'f4':{vitC:0,calcium:50,iron:1.2,potassium:126,magnesium:10,zinc:1.1},
+  'v1':{vitC:28,calcium:99,iron:2.7,potassium:558,magnesium:79,zinc:0.5},
+  'v2':{vitC:89,calcium:47,iron:0.7,potassium:316,magnesium:21,zinc:0.4},
+  'v3':{vitC:2.8,calcium:16,iron:0.3,potassium:147,magnesium:13,zinc:0.2},
+  'v4':{vitC:14,calcium:10,iron:0.3,potassium:237,magnesium:11,zinc:0.2},
+  'c5':{vitC:13,calcium:12,iron:0.3,potassium:379,magnesium:23,zinc:0.4},
+  'c6':{vitC:2.4,calcium:30,iron:0.6,potassium:337,magnesium:25,zinc:0.3},
+  'c1':{vitC:0,calcium:54,iron:4.7,potassium:429,magnesium:177,zinc:3.9},
+  'n1':{vitC:0,calcium:264,iron:3.7,potassium:733,magnesium:270,zinc:3.1},
+  'n2':{vitC:1.3,calcium:98,iron:2.9,potassium:441,magnesium:158,zinc:3.1},
+  'n3':{vitC:1.9,calcium:46,iron:8.8,potassium:809,magnesium:592,zinc:7.8},
+  'd1':{vitC:1,calcium:113,iron:0.05,potassium:150,magnesium:10,zinc:0.4},
+  'f6':{vitC:0,calcium:138,iron:1.2,potassium:121,magnesium:30,zinc:0.6},
+};
+function renderMicros(){
+  const t=calcTotals();
+  let vitC=0,calcium=0,iron=0,potassium=0,magnesium=0,zinc=0;
+  logEntries.forEach(e=>{
+    const m=e.grams/100;const micro=microMap[e.foodId];if(!micro)return;
+    vitC+=micro.vitC*m;calcium+=micro.calcium*m;iron+=micro.iron*m;
+    potassium+=micro.potassium*m;magnesium+=micro.magnesium*m;zinc+=micro.zinc*m;
+  });
+  const micros=[
+    {key:'vitC',val:Math.round(vitC+70),target:90,unit:'mg',source:'Food + Centrum'},
+    {key:'vitD',val:800,target:600,unit:'IU',source:'D3+K2 supplement'},
+    {key:'calcium',val:Math.round(calcium),target:1000,unit:'mg',source:'Milk, tofu, seaweed'},
+    {key:'iron',val:Math.round(iron*10)/10,target:8,unit:'mg',source:'Spinach, eggs, chicken'},
+    {key:'potassium',val:Math.round(potassium),target:3500,unit:'mg',source:'Potato, spinach'},
+    {key:'magnesium',val:Math.round(magnesium),target:420,unit:'mg',source:'Nuts, oats + supplement'},
+    {key:'zinc',val:Math.round(zinc*10)/10,target:11,unit:'mg',source:'Seeds, meat + Centrum'},
+    {key:'omega3',val:1000,target:1000,unit:'mg',source:'Omega-3 supplement'},
+    {key:'sodium',val:Math.round(t.sodium),target:2300,unit:'mg',source:'Salt + seaweed + sauces'},
+  ];
+  const st=(m)=>{
+    const p=m.val/m.target;
+    if(m.key==='sodium')return m.val>m.target?{s:'⚠ Over limit',c:'status-warn'}:{s:'✓ OK',c:'status-good'};
+    return p>=0.9?{s:'✓ Good',c:'status-good'}:p>=0.5?{s:'⚠ Low',c:'status-warn'}:{s:'✗ Very low',c:'status-low'};
+  };
+  const list=document.getElementById('micros-list');
+  if(list)list.innerHTML=micros.map(m=>{
+    const s=st(m);
+    return `<div class="micro-row">
+      <div><div class="micro-name">${MICRO_TARGETS[m.key].name}</div><div class="micro-source">${m.source}</div></div>
+      <div style="text-align:right">
+        <div class="micro-val">${m.val}${m.unit}</div>
+        <div class="micro-target">/ ${m.target}${m.unit}</div>
+        <div class="micro-status ${s.c}">${s.s}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const tbody=document.getElementById('print-micro-body');
+  if(tbody)tbody.innerHTML=micros.map(m=>{const s=st(m);return`<tr><td>${MICRO_TARGETS[m.key].name}</td><td>${m.val}${m.unit}</td><td>${m.target}${m.unit}</td><td>${s.s}</td></tr>`;}).join('');
+}
+
+// ── DATABASE ──
+function renderDatabase(){
+  const q=(document.getElementById('db-search').value||'').toLowerCase();
+  const foods=allFoods().filter(f=>!q||f.name.toLowerCase().includes(q)||(f.cn&&f.cn.includes(q))||f.cat.toLowerCase().includes(q));
+  const cats=[...new Set(foods.map(f=>f.cat))];
+  document.getElementById('db-list').innerHTML=cats.map(cat=>`
+    <div class="sec-title" style="margin:16px 0 8px">${cat}</div>
+    ${foods.filter(f=>f.cat===cat).map(f=>{
+      const isCustom=!!customFoods.find(c=>c.id===f.id);
+      return `<div class="db-item">
+        <div class="db-item-top">
+          <div>
+            <div class="db-item-name">${f.name}</div>
+            ${f.cn?`<div class="db-item-cn cn">${f.cn}</div>`:''}
+          </div>
+          <div class="db-btn-row">
+            <button class="db-edit-btn" onclick="openEditDbFood('${f.id}')">✏ Edit</button>
+            ${isCustom?`<button class="db-del-btn" onclick="removeCustomFood('${f.id}')">Del</button>`:''}
+          </div>
+        </div>
+        <div class="db-item-macros">
+          <span class="macro-pill pill-kcal">${f.kcal} kcal</span>
+          <span class="macro-pill pill-p">P ${f.prot}g</span>
+          <span class="macro-pill pill-c">C ${f.carb}g</span>
+          <span class="macro-pill pill-f">F ${f.fat}g</span>
+          ${f.fiber?`<span class="macro-pill" style="background:#f3eafd;color:var(--purple)">Fi ${f.fiber}g</span>`:''}
+          ${f.sodium?`<span class="macro-pill" style="background:#eaf5fb;color:#1a6080">Na ${f.sodium}mg</span>`:''}
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-top:4px">per 100g · ${isCustom?'Custom ⭐':'Built-in'}</div>
+      </div>`;
+    }).join('')}
+  `).join('');
+}
+function removeCustomFood(id){
+  customFoods=customFoods.filter(f=>f.id!==id);
+  saveState();renderDatabase();showToast('Food removed');
+}
+
+// ── EDIT DB FOOD ──
+function openEditDbFood(id){
+  const f=allFoods().find(x=>x.id===id);if(!f)return;
+  ['id','name','cn','kcal','prot','carb','fat','fiber','sodium'].forEach(k=>{
+    const el=document.getElementById('edb-'+k);if(el)el.value=f[k]||'';
+  });
+  document.getElementById('edb-cat').value=f.cat;
+  document.getElementById('edit-db-modal').classList.add('open');
+}
+function saveDbEdit(){
+  const id=document.getElementById('edb-id').value;
+  const updated={
+    name:document.getElementById('edb-name').value.trim(),
+    cn:document.getElementById('edb-cn').value.trim(),
+    kcal:parseFloat(document.getElementById('edb-kcal').value)||0,
+    prot:parseFloat(document.getElementById('edb-prot').value)||0,
+    carb:parseFloat(document.getElementById('edb-carb').value)||0,
+    fat:parseFloat(document.getElementById('edb-fat').value)||0,
+    fiber:parseFloat(document.getElementById('edb-fiber').value)||0,
+    sodium:parseFloat(document.getElementById('edb-sodium').value)||0,
+    cat:document.getElementById('edb-cat').value,
+  };
+  const ci=customFoods.findIndex(f=>f.id===id);
+  if(ci!==-1){customFoods[ci]={...customFoods[ci],...updated};}
+  else{foodOverrides[id]=updated;}
+  saveState();renderDatabase();renderLog();closeModal('edit-db-modal');showToast('Food updated ✓ — log recalculated');
+}
+
+// ── ADD / SAVE CUSTOM FOOD ──
+function saveFood(){
+  const eid=document.getElementById('edit-food-id').value;
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){showToast('Enter a food name');return;}
+  const food={name,cn:document.getElementById('new-cn').value.trim(),
+    kcal:parseFloat(document.getElementById('new-kcal').value)||0,
+    prot:parseFloat(document.getElementById('new-prot').value)||0,
+    carb:parseFloat(document.getElementById('new-carb').value)||0,
+    fat:parseFloat(document.getElementById('new-fat').value)||0,
+    fiber:parseFloat(document.getElementById('new-fiber').value)||0,
+    sodium:parseFloat(document.getElementById('new-sodium').value)||0,
+    cat:document.getElementById('new-cat').value};
+  if(eid){const i=customFoods.findIndex(f=>f.id===eid);if(i!==-1)customFoods[i]={...customFoods[i],...food};}
+  else{food.id='u'+Date.now();customFoods.push(food);}
+  saveState();cancelEditFood();showToast(eid?'Food updated ✓':'Food added ✓');showTab('database');
+}
+function cancelEditFood(){
+  document.getElementById('edit-food-id').value='';
+  document.getElementById('adddb-title').textContent='Add Custom Food';
+  document.getElementById('adddb-sub').textContent='Add a new food to your personal database';
+  document.getElementById('adddb-cancel-btn').style.display='none';
+  document.getElementById('adddb-save-btn').textContent='Add to My Database';
+  ['new-name','new-cn','new-kcal','new-prot','new-carb','new-fat','new-fiber','new-sodium'].forEach(id=>{document.getElementById(id).value='';});
+}
+
+// ── ADD ENTRY MODAL ──
+function openAddModal(mealId){
+  selectedMeal=mealId||'breakfast';selectedFood=null;
+  ['food-search','food-grams'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('search-results').innerHTML='';
+  document.getElementById('search-results').classList.remove('open');
+  document.getElementById('selected-food-form').style.display='none';
+  document.getElementById('photo-preview').style.display='none';
+  document.getElementById('ai-result').style.display='none';
+  document.getElementById('ai-loading').style.display='none';
+  document.getElementById('photo-input').value='';
+  document.getElementById('calc-preview').style.display='none';
+  document.getElementById('meal-chips').innerHTML=MEAL_DEFS.map(m=>`<div class="meal-chip ${m.id===selectedMeal?'selected':''}" onclick="selMealChip(this,'${m.id}')">${m.name}</div>`).join('');
+  document.getElementById('add-modal').classList.add('open');
+}
+function selMealChip(el,id){
+  selectedMeal=id;
+  document.querySelectorAll('#meal-chips .meal-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function searchFoods(q){
+  const res=document.getElementById('search-results');
+  if(!q){res.classList.remove('open');res.innerHTML='';return;}
+  const foods=allFoods().filter(f=>f.name.toLowerCase().includes(q.toLowerCase())||(f.cn&&f.cn.includes(q))).slice(0,10);
+  if(!foods.length){res.innerHTML='<div class="search-item"><div class="search-item-name" style="color:var(--muted)">No results — add in the ➕ tab</div></div>';res.classList.add('open');return;}
+  res.innerHTML=foods.map(f=>`<div class="search-item" onclick="selectFood('${f.id}')">
+    <div class="search-item-name">${f.name}</div>
+    ${f.cn?`<div class="search-item-cn cn">${f.cn}</div>`:''}
+    <div class="search-item-macros">${f.kcal}kcal · P${f.prot}g · C${f.carb}g · F${f.fat}g per 100g</div>
+  </div>`).join('');
+  res.classList.add('open');
+}
+function selectFood(id){
+  const f=allFoods().find(x=>x.id===id);if(!f)return;
+  selectedFood=f;
+  document.getElementById('search-results').classList.remove('open');
+  document.getElementById('food-search').value=f.name;
+  document.getElementById('sel-food-name').textContent=f.name;
+  document.getElementById('sel-food-cn').textContent=f.cn||'';
+  document.getElementById('sel-food-per100').textContent=`Per 100g: ${f.kcal}kcal · P${f.prot}g · C${f.carb}g · F${f.fat}g · Fiber${f.fiber}g · Na${f.sodium}mg`;
+  document.getElementById('selected-food-form').style.display='block';
+  document.getElementById('food-grams').focus();
+}
+function updateCalcPreview(){
+  const g=parseFloat(document.getElementById('food-grams').value);
+  const prev=document.getElementById('calc-preview');
+  if(!selectedFood||!g){prev.style.display='none';return;}
+  const m=g/100;prev.style.display='block';
+  prev.textContent=`→ ${Math.round(selectedFood.kcal*m)} kcal · P ${Math.round(selectedFood.prot*m)}g · C ${Math.round(selectedFood.carb*m)}g · F ${Math.round(selectedFood.fat*m)}g`;
+}
+function logEntry(){
+  if(!selectedFood){showToast('Select a food first');return;}
+  const g=parseFloat(document.getElementById('food-grams').value);
+  if(!g||g<=0){showToast('Enter a valid gram amount');return;}
+  logEntries.push({id:'e'+Date.now(),foodId:selectedFood.id,mealId:selectedMeal,grams:g,time:new Date().toISOString()});
+  saveState();renderLog();closeModal('add-modal');showToast('Logged ✓');
+}
+
+// ── PHOTO + AI ──
+function handlePhoto(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    document.getElementById('photo-preview').src=e.target.result;
+    document.getElementById('photo-preview').style.display='block';
+    identifyFoodWithAI(e.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+async function identifyFoodWithAI(dataUrl){
+  document.getElementById('ai-loading').style.display='block';
+  document.getElementById('ai-result').style.display='none';
+  try{
+    const base64=dataUrl.split(',')[1];
+    const mediaType=dataUrl.split(';')[0].split(':')[1];
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mediaType,data:base64}},
+          {type:'text',text:`Food identification for a China-based fitness app. Identify the food in the image. Respond ONLY with a JSON object, no markdown:
+{"foodName":"English name","foodCn":"中文名称","estimatedGrams":number,"confidence":"high/medium/low","note":"brief note"}
+If no food visible use: {"foodName":"Unknown food","foodCn":"未知食物","estimatedGrams":100,"confidence":"low","note":"Please search manually"}`}
+        ]}]})
+    });
+    const data=await resp.json();
+    const parsed=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    document.getElementById('ai-loading').style.display='none';
+    document.getElementById('ai-result').style.display='block';
+    document.getElementById('ai-suggestion-text').style.color='var(--green)';
+    document.getElementById('ai-suggestion-text').textContent=`${parsed.foodName} (${parsed.foodCn}) — ~${parsed.estimatedGrams}g estimated. ${parsed.note} [${parsed.confidence} confidence]`;
+    document.getElementById('food-search').value=parsed.foodName;
+    document.getElementById('food-grams').value=parsed.estimatedGrams||100;
+    searchFoods(parsed.foodName);
+  }catch(err){
+    document.getElementById('ai-loading').style.display='none';
+    document.getElementById('ai-result').style.display='block';
+    document.getElementById('ai-suggestion-text').style.color='var(--red)';
+    document.getElementById('ai-suggestion-text').textContent='Could not identify food. Please search manually.';
+  }
+}
+
+// ── CLEAR + PDF ──
+function confirmClearLog(){
+  if(!confirm('Clear all of today\'s food entries?\n\nTip: Save as PDF first!'))return;
+  logEntries=[];saveState();renderLog();showToast('Log cleared — fresh start!');
+}
+function exportPDF(){
+  updateDateDisplay();
+  renderLog();renderMicros();
+  document.querySelectorAll('.panel').forEach(p=>p.style.display='block');
+  window.print();
+  setTimeout(()=>{
+    document.querySelectorAll('.panel').forEach(p=>p.style.display='');
+    document.getElementById('tab-log').classList.add('active');
+  },600);
+}
+
+// INIT
+renderLog();
+renderMicros();
+initCloudSync();
+</script>
+</body>
+</html>
